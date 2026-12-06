@@ -48,6 +48,7 @@ bool AndromedaProcessor::isBusesLayoutSupported(const BusesLayout& l) const {
 void AndromedaProcessor::prepareToPlay(double rate, int block) {
   int r = 1; while (rate / r > 50000.0) r *= 2;
   const double er = rate / r;
+  setLatencySamples(andro::Master::lookahead((float)er) * r);   // the master limiter's 1.5 ms look-ahead
   if (std::abs(er - sr) < 1 && r == ratio) return;
   const juce::SpinLock::ScopedLockType sl(lock);
   ratio = r; ph = 0; prevL = prevR = curL = curR = 0;
