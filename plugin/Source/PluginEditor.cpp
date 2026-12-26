@@ -50,7 +50,7 @@ juce::WebBrowserComponent::Options AndromedaEditor::makeOptions() {
     .withNativeFunction("openUrl", [](const juce::Array<juce::var>& a, Completion done) {
       // only the donation page and the project's pages open outside the plugin (the page cannot navigate the plugin's view away)
       auto url = a.size() > 0 ? a[0].toString() : juce::String();
-      if (url.startsWith("https://www.paypal.com/donate/") || url.startsWith("https://github.com/drophlex/") || url.startsWith("https://drophlex.github.io/"))
+      if (url.startsWith("https://www.paypal.com/cgi-bin/webscr?") || url.startsWith("https://github.com/drophlex/") || url.startsWith("https://drophlex.github.io/"))
         juce::URL(url).launchInDefaultBrowser();
       done(juce::var()); })
     .withNativeFunction("dragFile", [this](const juce::Array<juce::var>& a, Completion done) {

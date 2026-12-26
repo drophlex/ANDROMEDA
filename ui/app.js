@@ -366,7 +366,7 @@ async function midiInit() {
 }
 
 /* ================================================================= HELP */
-const DONATE_URL = 'https://www.paypal.com/donate/?business=drophlex%40gmail.com&no_recurring=0&item_name=ANDROMEDA&currency_code=USD';
+const DONATE_URL = 'https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=drophlex%40gmail.com&item_name=Support%20ANDROMEDA&currency_code=USD&no_shipping=1';
 function openLink(url) { if (Bridge.kind === 'plugin') Bridge._call('openUrl', [url]); else window.open(url, '_blank', 'noopener'); }
 function uiHelp() {
   const T = $('#t-help'); T.innerHTML = '';

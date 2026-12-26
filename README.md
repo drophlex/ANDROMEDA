@@ -8,7 +8,7 @@ Dark Funk Durcal design · Created at <b>Polaris Sound Lab</b>, Mérida, Yucatá
 <a href="https://drophlex.github.io/ANDROMEDA/guide/"><b>✦ Quick guide</b></a> &nbsp;·&nbsp;
 <a href="https://github.com/drophlex/ANDROMEDA/releases/latest/download/ANDROMEDA-mac.zip"><b>⤓ Mac app · VST3 · AU</b></a> &nbsp;·&nbsp;
 <a href="https://github.com/drophlex/ANDROMEDAFM1"><b>🎛 FM-1 firmware</b></a> &nbsp;·&nbsp;
-<a href="https://www.paypal.com/donate/?business=drophlex%40gmail.com&no_recurring=0&item_name=ANDROMEDA&currency_code=USD"><b>♥ Donate</b></a>
+<a href="https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=drophlex%40gmail.com&item_name=Support%20ANDROMEDA&currency_code=USD&no_shipping=1"><b>♥ Donate</b></a>
 </p>
 
 <p align="center"><img src="img/andromeda-main.jpg" width="900" alt="ANDROMEDA"></p>
@@ -95,4 +95,4 @@ ANDROMEDA es gratis: tócalo, léelo, cámbialo y compártelo bajo la **GNU AGPL
 
 Build: `python3 tools/build_web.py` (web, needs clang + wasm-ld) · `plugin/` with CMake (JUCE 8 is fetched) · CI in `.github/workflows/build.yml` tests the plug-in with pluginval and auval.
 
-If ANDROMEDA brings you good moments / si ANDROMEDA te regala buenos momentos: **[♥ Donate with PayPal · Dona con PayPal](https://www.paypal.com/donate/?business=drophlex%40gmail.com&no_recurring=0&item_name=ANDROMEDA&currency_code=USD)**
+If ANDROMEDA brings you good moments / si ANDROMEDA te regala buenos momentos: **[♥ Donate with PayPal · Dona con PayPal](https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=drophlex%40gmail.com&item_name=Support%20ANDROMEDA&currency_code=USD&no_shipping=1)**

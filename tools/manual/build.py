@@ -3,7 +3,7 @@ import os, sys, art
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = 'https://drophlex.github.io/ANDROMEDA/'
 ZIP = 'https://github.com/drophlex/ANDROMEDA/releases/latest/download/ANDROMEDA-mac.zip'
-DON = 'https://www.paypal.com/donate/?business=drophlex%40gmail.com&amp;no_recurring=0&amp;item_name=ANDROMEDA&amp;currency_code=USD'
+DON = 'https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&amp;business=drophlex%40gmail.com&amp;item_name=Support%20ANDROMEDA&amp;currency_code=USD&amp;no_shipping=1'
 IG = 'https://instagram.com/polaris.sound.lab'; YT = 'https://youtube.com/@PolarisSoundLab'
 INSTALL = 'curl -fsSL https://drophlex.github.io/ANDROMEDA/install.sh | bash'
 L = 'en'
