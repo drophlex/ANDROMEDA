@@ -42,7 +42,8 @@ jobs:
         with:
           name: ANDROMEDA-mac
           path: ANDROMEDA-mac.zip
-      - name: Publish release
+      - name: Publish release   # only by hand (Run workflow): a push builds and checks the plug-in, it does not release it
+        if: github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}

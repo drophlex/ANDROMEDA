@@ -18,10 +18,12 @@ Dark Funk Durcal design · Created at <b>Polaris Sound Lab</b>, Mérida, Yucatá
 ## ⚡ Quick guide
 
 1. **Open it** — [drophlex.github.io/ANDROMEDA](https://drophlex.github.io/ANDROMEDA/) in Chrome, press **ENTER**. (Mac app / Ableton: install below.)
-2. **Choose a mood** in ✦ PLAY (DRIFT, TIDAL, GLASS…) and press **ALIGN SONG**: a whole piece appears, always in key.
-3. **▶ PLAY**, then turn on **✦ AUTO**: the music keeps growing from your pattern, by itself.
-4. **Shape the sky** with DRIFT · HAZE · BLOOM · GRAVITY, play the SPACE TAPE and the FX pad.
-5. **Play over it** on a MIDI keyboard or the computer keys Z–M; **● REC** records a WAV, SONG & FILES saves your piece.
+2. **Choose a mood** at the top (Drift, Tidal, Glass…): a whole piece appears, always in key. Press **▶ PLAY**.
+3. **Touch the sky.** Sixty sounds are stars: dark on the left, light on the right, struck below, sustained above. Your five parts are the orange constellation; drag one of its stars to another and the part changes its sound while you listen.
+4. **Bring parts in and out** with MUTE, ask for a **NEW** line, or draw your own notes in the lanes. **✦ AUTO** keeps the music growing by itself.
+5. **Play over it** on a MIDI keyboard or the computer keys Z–M; **● REC** records a WAV. **ALL CONTROLS** opens the full instrument: Space Tape, effects, mixer, songs and files.
+
+> **New on the web (December 2026):** the map of sounds, 60 new sounds made with new glass, struck and cloud engines, seven tunings. The Mac app and plug-in below get them next. The PDF manuals describe the screen behind ALL CONTROLS.
 
 ### Install on Mac (app + VST3 + AU)
 
@@ -54,7 +56,7 @@ Warm, drifting, nostalgic ambient music: breathing pulse-width pads, choirs, mus
 
 - **Draw a pattern, then turn on ✦ AUTO**: ANDROMEDA keeps writing from *your* pattern (your intervals, your rhythms), always in key and in time, with parts fading in and out by ENERGY.
 - **Play over it on any keyboard.** KEYS = SHIFT: a note outside the scale glides the music to the nearest scale on the next beat; what you play becomes a motif the music answers.
-- **13 moods**, 53 sounds, 7 drum kits, 7 textures, scenes A–H, song mode.
+- **13 moods**, 60 sounds on a map (53 in the plug-in for now), 7 drum kits, 7 textures, scenes A–H, song mode.
 - **Space Tape**: three-head tape echo with the 12-position mode selector, repeat rate, intensity, bass, treble, input level with peak light, wow, flutter, tape age, spring reverb (kick it!), freeze, spin, tempo sync.
 - **16 FX & filters** that enter on the beat and leave with a fade: ladder, acid, MS, high sweep, band, vowel, envelope, notch, phaser, jet, ensemble, repeat, dust, half-speed, gate, metal. XY pad.
 - **Audio in**: mic, line, an audio file or (in the plug-in) a sidechain, through its own filter, the tape and the Cosmos reverb.
@@ -72,7 +74,7 @@ Música ambient cálida, flotante y nostálgica. **Todo suena siempre en tono.**
 
 - **Dibuja un patrón y enciende ✦ AUTO**: ANDROMEDA sigue escribiendo a partir de *tu* patrón (tus intervalos, tus ritmos), siempre en tono y en tiempo; las partes entran y salen con fundido según la ENERGÍA.
 - **Toca encima con cualquier teclado.** TECLAS = MODULAR: una nota fuera de la escala lleva la música a la escala más cercana en el siguiente tiempo, y lo que tocas se vuelve un motivo al que la música contesta.
-- **13 estados**, 53 sonidos, 7 kits, 7 texturas, escenas A–H, modo canción.
+- **13 estados**, 60 sonidos en un mapa (53 en el plug-in por ahora), 7 kits, 7 texturas, escenas A–H, modo canción.
 - **Space Tape**: eco de cinta de tres cabezas con el selector de 12 modos, velocidad, intensidad, graves, agudos, volumen de entrada con luz de pico, wow, flutter, desgaste, resorte (¡golpéalo!), congelar, girar y sincronía.
 - **16 efectos y filtros** que entran a tiempo y salen con fundido. Pad XY.
 - **Entrada de audio**: micrófono, línea, un archivo o (en el plug-in) sidechain.
