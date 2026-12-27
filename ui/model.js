@@ -12,7 +12,7 @@ const TRACKS = [
 const RATES = [{ n: '1/1', s: 16 }, { n: '1/2', s: 8 }, { n: '1/4', s: 4 }, { n: '1/8', s: 2 }, { n: '1/16', s: 1 }];
 const DIRS = ['FWD', 'REV', 'PING', 'RAND', 'DRIFT'];
 const KEYS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-const ENGINES = ['PAD', 'CHOIR', 'FM', 'BASS', 'LEAD', 'BOWED'];
+const ENGINES = ['PAD', 'CHOIR', 'STRUCK', 'BASS', 'LEAD', 'BOWED', 'GLASS', 'CLOUD'];
 const ECHO_MODES = [{ h: 1, r: 0 }, { h: 2, r: 0 }, { h: 4, r: 0 }, { h: 6, r: 0 }, { h: 1, r: 1 }, { h: 2, r: 1 }, { h: 4, r: 1 }, { h: 3, r: 1 }, { h: 6, r: 1 }, { h: 5, r: 1 }, { h: 7, r: 1 }, { h: 0, r: 1 }];
 const CMD = { PLAY: 1, STOP: 2, BPM10: 3, KEY: 4, SCALE: 5, SWING: 6, QUEUE_SCENE: 7, SET_SCENE_NOW: 8, QUANT: 9, STEP: 20, DSTEP: 21, TRACK: 22, LANE_VOICE: 23, MUTE: 24, PROG: 25, CB: 26, CLEAR_TRACK: 27, COPY_SCENE: 28, CLEAR_SCENE: 29,
   PATCH_VAL: 40, PRESET: 41, KIT: 42, TEX_TYPE: 43, TEX_LVL: 44, TEX_TONE: 45, TEX_MOTION: 46, ALIGN: 60, GEN_TRACK: 61, MUTATE: 62, SEED_RETURN: 63, MOOD: 64, CHAOS: 65, SONG_LEN: 70, SONG_ENTRY: 71, SONG_ON: 72,

@@ -11,8 +11,8 @@ const KNOBS = {};
 const pstep = id => { const n = PARAM_META[id].steps; return n > 1 ? Math.round(PARAMS[id] * (n - 1)) : 0; };
 const setP = (id, v) => { v = clamp(v, 0, 1); PARAMS[id] = v; Bridge.param(id, v); };
 const setPStep = (id, s) => setP(id, s / Math.max(1, PARAM_META[id].steps - 1));
-const MOOD_ES = { drift: 'sin batería, nubes flotando', tidal: 'pulso lento, ritmo cálido', haze: 'arpegios brillantes y nostálgicos, breakbeat', glass: 'arpegios de caja musical', pulse: 'sueños de pulse-width, bajo de goma', rust: 'drones oscuros, metales', breath: 'coros y suspiros largos', lullaby: 'melodía nostálgica, breaks lo-fi', orbit: 'polirritmos, braindance ligero', abyss: 'profundo y muy lento', chrome: 'metal frío, arco y gris', dawn: 'brillante, amanecer', static: 'fantasmas de radio' };
-const ES = { 'DONATE': 'DONAR', 'free & open source': 'gratis y de código abierto', 'ENTER': 'ENTRAR', '◎ OBSERVATORY': '◎ OBSERVATORIO', 'SCENE': 'ESCENA', 'BAR': 'COMPÁS', 'Switch:': 'Cambiar:', 'SONG MODE': 'MODO CANCIÓN', '✦ PLAY': '✦ TOCAR', 'SOUND': 'SONIDO', 'FX & FILTERS': 'EFECTOS Y FILTROS', 'MIX': 'MEZCLA', 'SONG & FILES': 'CANCIÓN Y ARCHIVOS', 'INPUT · MIDI': 'ENTRADA · MIDI', 'HELP': 'AYUDA', 'Created at': 'Creado en',
+const MOOD_ES = { drift: 'sin batería, una sola respiración larga', tidal: 'marea lenta con un corazón suave', haze: 'una melodía a través de la pared', glass: 'vidrio que respira solo', pulse: 'los mismos dos acordes, por horas', rust: 'máquinas que alguien dejó prendidas', breath: 'voces sin palabras', lullaby: 'pequeña, cercana y un poco gastada', orbit: 'patrones que nunca se alinean', abyss: 'muy grave, muy lento', chrome: 'metal frío, sin gente', dawn: 'la luz que va entrando', static: 'luciérnagas y radio' };
+const ES = { 'sixty sounds, one sky': 'sesenta sonidos, un cielo', 'Open': 'Abrir', 'DONATE': 'DONAR', 'free & open source': 'gratis y de código abierto', 'ENTER': 'ENTRAR', '◎ OBSERVATORY': '◎ OBSERVATORIO', 'SCENE': 'ESCENA', 'BAR': 'COMPÁS', 'Switch:': 'Cambiar:', 'SONG MODE': 'MODO CANCIÓN', '✦ PLAY': '✦ TOCAR', 'SOUND': 'SONIDO', 'FX & FILTERS': 'EFECTOS Y FILTROS', 'MIX': 'MEZCLA', 'SONG & FILES': 'CANCIÓN Y ARCHIVOS', 'INPUT · MIDI': 'ENTRADA · MIDI', 'HELP': 'AYUDA', 'Created at': 'Creado en',
   'an ambient instrument · cymatics · space tape': 'un instrumento ambient · cimática · space tape', 'MOOD': 'ESTADO', 'ALIGN SCENE': 'ALINEAR ESCENA', 'ALIGN SONG': 'ALINEAR CANCIÓN', 'AUTO': 'AUTO', 'AMOUNT': 'CANTIDAD', 'ENERGY': 'ENERGÍA', 'BACK TO MY PATTERN': 'VOLVER A MI PATRÓN', 'KEYS': 'TECLAS', 'RAW': 'LIBRE', 'SNAP': 'AJUSTAR', 'SHIFT': 'MODULAR',
   'RATE': 'VELOCIDAD', 'LENGTH': 'LARGO', 'NEW': 'NUEVO', 'VARY': 'VARIAR', 'CLEAR': 'BORRAR', 'FOLLOW CHORDS': 'SEGUIR ACORDES', 'CHORDS': 'ACORDES', 'GATE': 'DURACIÓN', 'VELOCITY': 'FUERZA', 'CHANCE': 'PROBABILIDAD', 'RATCHET': 'REPIQUE', 'OCTAVE': 'OCTAVA',
   'PRESETS': 'PRESETS', 'LISTEN': 'ESCUCHAR', 'MORE': 'MÁS', 'LESS': 'MENOS', 'DRUM KIT': 'KIT DE BATERÍA', 'TEXTURE': 'TEXTURA', 'ECHO': 'ECO', 'COSMOS REVERB': 'REVERB COSMOS', 'FREEZE': 'CONGELAR', 'TAPE STOP': 'TAPE STOP', 'SPIN': 'GIRAR', 'FILL': 'REDOBLE', 'SUPERNOVA': 'SUPERNOVA', 'ECLIPSE': 'ECLIPSE', 'SPRING KICK': 'GOLPE AL RESORTE',
@@ -66,11 +66,11 @@ function maybeRefresh(v) { if (v === projVersion) return; projVersion = v; if (U
 function uiHeader() {
   showBpm();
   const ks = $('#keySel'); if (!ks.options.length) KEYS.forEach((k, i) => ks.append(h('option', { value: i }, k))); ks.value = PJ.key;
-  const ss = $('#scaleSel'); if (!ss.options.length) SCALES.forEach((s, i) => ss.append(h('option', { value: i }, s.n))); ss.value = PJ.scale;
+  const ss = $('#scaleSel'); if (!ss.options.length) SCALES.forEach((s, i) => ss.append(h('option', { value: i }, s.n.charAt(0) + s.n.slice(1).toLowerCase()))); ss.value = PJ.scale;
   $('#autoBtn').classList.toggle('on', PARAMS[P.P_AUTO] > .5);
   uiTransport();
 }
-function uiTransport() { const b = $('#playBtn'); b.textContent = TR.playing ? '■ STOP' : '▶ PLAY'; b.classList.toggle('prim', !TR.playing); $('#recBtn').classList.toggle('on', REC.on); }
+function uiTransport() { const b = $('#playBtn'); b.textContent = document.body.classList.contains('front') ? (TR.playing ? (es() ? 'Parar' : 'Stop') : es() ? 'Tocar' : 'Play') : TR.playing ? '■ STOP' : '▶ PLAY'; b.classList.toggle('prim', !TR.playing); $('#recBtn').classList.toggle('on', REC.on); }
 // the tempo the user sets is the UI's until the engine has it (no stale telemetry in between): no skipped or stuck values
 const BPMS = { want: null, until: 0, host: false, hostBpm: 0 };
 function showBpm() {
@@ -240,7 +240,9 @@ function uiSnd() {
   T.append(main);
   const more = h('div', { class: 'grps', style: UI.more ? '' : 'display:none' });
   const eng = Pt.v[PF.eng];
-  if (eng === 2) more.append(grp('FM', K('ratio', 'RATIO'), K('index', 'BRIGHT'), K('idec', 'SHIMMER', { fmt: msF })));
+  if (eng === 2) more.append(grp('STRUCK', K('ratio', 'MATERIAL'), K('index', 'BRIGHT'), K('idec', 'SHIMMER', { fmt: msF })));
+  else if (eng === 6) more.append(grp('GLASS', K('ratio', 'PARTIALS'), K('index', 'BRIGHT'), K('det', 'SHIMMER'), K('noise', 'BREATH')));
+  else if (eng === 7) more.append(grp('CLOUD', K('index', 'SPREAD UP'), K('idec', 'GRAIN'), K('det', 'BLUR')));
   else if (eng === 5) more.append(grp('BOW', K('ratio', 'METAL'), K('noise', 'BOW'), K('res', 'RING')));
   else more.append(grp('OSC', K('w1', 'WAVE 1', { steps: 5, fmt: f => WNAME[Math.round(f * 4)] }), K('w2', 'WAVE 2', { steps: 5, fmt: f => WNAME[Math.round(f * 4)] }), K('pwm', 'PWM'), K('det', 'DETUNE'), K('mix', 'MIX 2', { fmt: pct }), K('sub', 'SUB', { fmt: pct }), K('noise', 'BREATH', { fmt: pct })));
   if (eng === 1) more.append(grp('VOWEL', K('vowel', 'A·E·I·O·U', { fmt: f => 'AEIOU'[Math.round(f * 4)] })));
@@ -412,8 +414,8 @@ function onTele(tele, scope, ev) {
   TELE = tele; for (let k = 0; k < 512; k++) { SCOPE.L[k] = scope[k * 2]; SCOPE.R[k] = scope[k * 2 + 1]; }
   const wasPlaying = TR.playing; TR.playing = tele[0] > .5; TR.barInScene = tele[2]; TR.chordIdx = tele[6]; TR.chord = tele[7]; TR.queued = tele[5]; for (let i = 0; i < 8; i++) TR.pos[i] = tele[16 + i];
   LIVE.freeze = tele[37] > .5; LIVE.eclipse = tele[38] > .5;
-  if (PJ) { if (PJ.cur !== tele[4]) { PJ.cur = tele[4]; uiScene(); if (UI.tab === 'play') uiPlay(); } if (PJ.key !== tele[8] || PJ.scale !== tele[9]) { PJ.key = tele[8]; PJ.scale = tele[9]; uiHeader(); $('.skybox').classList.remove('modflash'); void $('.skybox').offsetWidth; $('.skybox').classList.add('modflash'); if (UI.tab === 'play') uiPlay(); } teleBpm(tele); if ((BPMS.n = (BPMS.n || 0) + 1) % 6 === 0) showBpm(); }
-  if (wasPlaying !== TR.playing) uiTransport();
+  if (PJ) { if (PJ.cur !== tele[4]) { PJ.cur = tele[4]; uiScene(); uiSky(); if (UI.tab === 'play') uiPlay(); } if (PJ.key !== tele[8] || PJ.scale !== tele[9]) { PJ.key = tele[8]; PJ.scale = tele[9]; uiHeader(); $('.skybox').classList.remove('modflash'); void $('.skybox').offsetWidth; $('.skybox').classList.add('modflash'); if (UI.tab === 'play') uiPlay(); } teleBpm(tele); if ((BPMS.n = (BPMS.n || 0) + 1) % 6 === 0) showBpm(); }
+  if (wasPlaying !== TR.playing) { uiTransport(); uiSky(); }
   const now = performance.now() / 1000;
   for (let k = 0; k < ev.length; k += 4) { const t = ev[k], a = ev[k + 1], b = ev[k + 2], c = ev[k + 3];
     if (t === 1) VIS.push({ t: now, i: a, midi: a === 0 ? undefined : b, l: a === 0 ? b : undefined, vel: c });
@@ -431,7 +433,7 @@ function frame(manual) {
   if (manual !== true) requestAnimationFrame(frame); if (!PJ) return;
   if (ENGINE_LIGHT() && (skip ^= 1)) return;
   const now = performance.now(), dt = Math.min(0.05, (now - lastFrame) / 1000); lastFrame = now;
-  const obs = $('#obs').classList.contains('on'), c = obs ? $('#obsSky') : $('#sky'); sizeCanvas(c); drawVision(c.getContext('2d'), c.width, c.height);
+  const obs = $('#obs').classList.contains('on'), c = obs ? $('#obsSky') : $('#sky'); if (obs || !document.body.classList.contains('front')) { sizeCanvas(c); drawVision(c.getContext('2d'), c.width, c.height); }
   if (obs) { $('#oL').textContent = `${MOODS[PJ.mood].n} · ${'ABCDEFGH'[PJ.cur]}`; $('#oR').textContent = `${KEYS[PJ.key]} ${SCALES[PJ.scale].n} · ${chordName(TR.chord).r}`; }
   if (UI.tab === 'tape') { tapeLevels(); const tc = $('#tape'); drawTape(tc.getContext('2d'), tc.width, tc.height, dt); const led = $('#peakLed'); if (led) led.classList.toggle('on', TELE[35] > 0.7); }
   if (UI.tab === 'fx') drawFxPad();
@@ -441,7 +443,7 @@ function frame(manual) {
   $$('#tracks .trk').forEach((el, i) => { const f = TELE[24 + i] || 0; el.querySelector('.dot').style.boxShadow = `0 0 ${4 + f * 14}px ${f * 4}px ${TRACKS[i].col}`; });
   drawXY(); uiPerf();
 }
-function uiAll() { uiHeader(); uiScene(); uiMacros(); uiPerf(); uiTab(); applyLang(); drawKnobs(); }
+function uiAll() { uiHeader(); uiSky(); uiScene(); uiMacros(); uiPerf(); uiTab(); applyLang(); drawKnobs(); }
 function applyLang() { $$('[data-i]').forEach(el => (el.textContent = tr_(el.dataset.i))); $('#langBtn').innerHTML = UI.lang === 'es' ? 'EN · <b>ES</b>' : '<b>EN</b> · ES'; $('#ecoBtn').textContent = (es() ? 'MOTOR LIGERO' : 'LIGHT ENGINE') + (ENGINE_LIGHT() ? ' ✓' : ''); }
 
 /* ================================================================= keys */
@@ -505,7 +507,8 @@ function splashArt() { const c = $('#splashArt'); if (!c) return; const g = c.ge
   g.stroke(); g.fillStyle = '#964e2c'; g.beginPath(); g.arc(Z / 2, Z / 2, 5, 0, 6.283); g.fill(); }
 async function boot() {
   UI.vision = LS.get('andromeda.vision') || 'AUTO';
-  UI.lang = LS.get('andromeda.lang') === 'es' ? 'es' : 'en';   // English unless ES was chosen applyLang(); splashArt();
+  UI.lang = LS.get('andromeda.lang') === 'es' ? 'es' : 'en';   // English unless ES was chosen
+  applyLang(); splashArt();
   $$('#tabs button').forEach(b => (b.onclick = () => setTab(b.dataset.t)));
   $('#playBtn').onclick = () => Bridge.cmd(TR.playing ? CMD.STOP : CMD.PLAY);
   $('#bpmDn').onclick = () => setBpm(PJ.bpm - 1); $('#bpmUp').onclick = () => setBpm(PJ.bpm + 1); $('#tapBtn').onclick = tap;
@@ -519,10 +522,10 @@ async function boot() {
   ['#donBtn', '#donBtn2'].forEach(s => { const d = $(s); if (d) d.onclick = e => { e.preventDefault(); e.stopPropagation(); openLink(DONATE_URL); }; });
   $('#langBtn').onclick = () => { UI.lang = UI.lang === 'es' ? 'en' : 'es'; LS.set('andromeda.lang', UI.lang); uiAll(); };
   $('#ecoBtn').onclick = () => { if (Bridge.kind !== 'web') return; LS.set('andromeda.eco', ENGINE_LIGHT() ? '0' : '1'); saveLocal().then(() => location.reload()); };
-  xyInit();
+  xyInit(); skyStart();
   const go = async () => {
     $('#splash').remove(); Bridge.onTele = onTele; await Bridge.start();
-    const saved = LS.get('andromeda.project.v2'); if (saved) { try { Bridge.setProject(Uint8Array.from(atob(saved), c => c.charCodeAt(0))); } catch (e) {} }
+    const saved = LS.get('andromeda.project.v3'); if (saved) { try { Bridge.setProject(Uint8Array.from(atob(saved), c => c.charCodeAt(0))); } catch (e) {} }
     if (Bridge.kind === 'web') { Bridge.onPresets = () => uiTab(); }
     await refreshProject(); setTab('play'); if (Bridge.kind === 'web') Bridge.cmd(CMD.PLAY);
     setInterval(saveLocal, 5000);
@@ -531,5 +534,5 @@ async function boot() {
   requestAnimationFrame(frame);
   setInterval(() => { if (performance.now() - lastFrame > 300) frame(true); }, 100);   // some plugin web views throttle animation frames
 }
-async function saveLocal() { if (Bridge.kind !== 'web' || !Bridge.ready) return; const r = await Bridge.getProject(); let s = ''; for (let i = 0; i < r.bytes.length; i++) s += String.fromCharCode(r.bytes[i]); try { LS.set('andromeda.project.v2', btoa(s)); } catch (e) {} }
+async function saveLocal() { if (Bridge.kind !== 'web' || !Bridge.ready) return; const r = await Bridge.getProject(); let s = ''; for (let i = 0; i < r.bytes.length; i++) s += String.fromCharCode(r.bytes[i]); try { LS.set('andromeda.project.v3', btoa(s)); } catch (e) {} }
 boot();
