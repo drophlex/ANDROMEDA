@@ -28,6 +28,12 @@ juce::WebBrowserComponent::Options AndromedaEditor::makeOptions() {
   auto o = juce::WebBrowserComponent::Options {}
     .withNativeIntegrationEnabled()
     .withKeepPageLoadedWhenBrowserIsHidden()
+#if JUCE_WINDOWS
+    .withBackend(juce::WebBrowserComponent::Options::Backend::webview2)
+    .withWinWebView2Options(juce::WebBrowserComponent::Options::WinWebView2 {}
+      .withUserDataFolder(juce::File::getSpecialLocation(juce::File::userApplicationDataDirectory).getChildFile("Polaris Sound Lab/ANDROMEDA"))
+      .withBackgroundColour(juce::Colour(0xff0d0b0a)))
+#endif
     .withResourceProvider([this](const auto& url) { return getResource(url); })
     .withNativeFunction("cmd", [this](const juce::Array<juce::var>& a, Completion done) {
       int args[16] = {}; for (int k = 0; k < 16 && k + 1 < a.size(); k++) args[k] = (int)a[k + 1];
@@ -50,7 +56,7 @@ juce::WebBrowserComponent::Options AndromedaEditor::makeOptions() {
     .withNativeFunction("openUrl", [](const juce::Array<juce::var>& a, Completion done) {
       // only the donation page and the project's pages open outside the plugin (the page cannot navigate the plugin's view away)
       auto url = a.size() > 0 ? a[0].toString() : juce::String();
-      if (url.startsWith("https://www.paypal.com/cgi-bin/webscr?") || url.startsWith("https://github.com/drophlex/") || url.startsWith("https://drophlex.github.io/"))
+      if (url.startsWith("https://www.paypal.com/cgi-bin/webscr?") || url.startsWith("https://github.com/drophlex/") || url.startsWith("https://drophlex.github.io/") || url.startsWith("https://www.instagram.com/polaris.sound.lab") || url.startsWith("https://www.youtube.com/"))
         juce::URL(url).launchInDefaultBrowser();
       done(juce::var()); })
     .withNativeFunction("dragFile", [this](const juce::Array<juce::var>& a, Completion done) {

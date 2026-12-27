@@ -485,15 +485,31 @@ function exportMidi(song) { download(new Blob([midiBytes(song)]), midiName(song)
 function b64u8(u) { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
 // in the plug-in the clips are dragged straight onto a track (MIDI from the patterns, WAV rendered by the plug-in)
 function dragBtn(label, fn) { const b = btn(label, () => {}); b.onpointerdown = e => { e.preventDefault(); fn(); toast(es() ? 'Arrástralo a una pista de tu DAW' : 'Drag it onto a track in your DAW'); }; return b; }
-// a MIDI clip dropped on ANDROMEDA: its key becomes ANDROMEDA's key and scale (the best match)
-function midiPitchClasses(buf) { const b = new Uint8Array(buf), pcs = new Array(12).fill(0); let run = 0;
-  for (let i = 14; i < b.length - 2; i++) { const st = b[i]; if ((st & 0xf0) === 0x90 && b[i + 1] < 128 && b[i + 2] > 0 && b[i + 2] < 128) { pcs[b[i + 1] % 12]++; i += 2; } }
-  return pcs; }
+// a MIDI clip dropped on ANDROMEDA: its key becomes ANDROMEDA's key and scale (the best match), its notes the line of the chosen part
 function learnKey(pcs) { let best = [-1e9, 0, 0]; for (let r = 0; r < 12; r++) SCALES.forEach((sc, k) => { const set = sc.i.map(x => (x + r) % 12); let v = pcs[r] * .5 - set.length * .05; pcs.forEach((c, pc) => v += set.includes(pc) ? c : -2 * c); if (v > best[0]) best = [v, r, k]; });
   PJ.key = best[1]; PJ.scale = best[2]; Bridge.cmd(CMD.KEY, PJ.key); Bridge.cmd(CMD.SCALE, PJ.scale); $('#keySel').value = PJ.key; $('#scaleSel').value = PJ.scale; uiTab();
   toast((es() ? 'Del clip: ' : 'From the clip: ') + $('#keySel').selectedOptions[0].textContent + ' ' + SCALES[best[2]].n); }
 addEventListener('dragover', e => { if ([...(e.dataTransfer.items || [])].some(i => i.kind === 'file')) e.preventDefault(); });
-addEventListener('drop', async e => { const f = [...(e.dataTransfer.files || [])].find(x => /\.midi?$/i.test(x.name)); if (!f) return; e.preventDefault(); learnKey(midiPitchClasses(await f.arrayBuffer())); });
+// a standard MIDI file → [{ t (in 1/16 notes), n (note), v, d (1/16 notes) }]; drums on channel 10 are left out
+function midiNotes(buf) { const b = new Uint8Array(buf), out = []; if (b.length < 22 || b[0] !== 77 || b[1] !== 84) return out;
+  const u4 = p => ((b[p] << 24) | (b[p + 1] << 16) | (b[p + 2] << 8) | b[p + 3]) >>> 0, div = (b[12] << 8) | b[13], q = div & 0x8000 ? 0 : div / 4; if (!q) return out; let p = 8 + u4(4);
+  while (p + 8 <= b.length) { const end = Math.min(b.length, p + 8 + u4(p + 4)), trk = u4(p) === 0x4D54726B; p += 8; if (!trk) { p = end; continue; } let t = 0, run = 0; const held = {};
+    const vl = () => { let v = 0, c; do { c = b[p++]; v = (v << 7) | (c & 127); } while (c & 128 && p < end); return v; };
+    while (p < end) { t += vl(); let st = b[p]; if (st & 128) p++; else st = run; if (st === 0xFF) { p++; const l = vl(); p += l; continue; } if (st === 0xF0 || st === 0xF7) { const l = vl(); p += l; continue; } if (!(st & 128)) break;
+      run = st; const k = st & 0xF0, a = b[p++], c = k === 0xC0 || k === 0xD0 ? 0 : b[p++]; if ((st & 15) === 9) continue;
+      if (k === 0x90 && c > 0) { const o = { t: t / q, n: a, v: c, d: 1 }; (held[a] = held[a] || []).push(o); out.push(o); } else if (k === 0x80 || k === 0x90) { const o = held[a] && held[a].shift(); if (o) o.d = Math.max(.25, t / q - o.t); } }
+    p = end; }
+  return out.sort((x, y) => x.t - y.t); }
+// the clip's notes become the line of part i: bars kept, one note at a time (the lowest for bass and pad, the highest for the others)
+function writeClip(i, ns) { const bar0 = Math.floor(ns[0].t / 16 + .01) * 16, last = Math.max(...ns.map(x => x.t)) - bar0, bars = Math.max(1, Math.ceil((last + .5) / 16)); let r = 4, s16 = 1; while (bars * 16 / s16 > 32 && r > 0) { r--; s16 = RATES[r].s; }
+  const len = Math.min(32, Math.max(1, Math.ceil(bars * 16 / s16))), tr = SC().tracks[i], low = i <= 2, at = {}; ns.forEach(x => { const q = Math.round((x.t - bar0) / s16); if (q < 0 || q >= len) return; if (!at[q] || (low ? x.n < at[q].n : x.n > at[q].n)) at[q] = x; });
+  tr.len = len; tr.rate = r; tr.dir = 0; tr.follow = 0; if (i !== 2) tr.chord = 0; tr.oct = 0; Bridge.cmd(CMD.TRACK, PJ.cur, i, len, r, 0, 0, tr.chord, 0);
+  for (let q = 0; q < 32; q++) { const s = tr.steps[q], x = at[q]; s.on = x ? 1 : 0; s.rat = 1; s.prob = 127; if (x) { let best = [1e9, 0, 0]; for (const o of [0, -1, 1, -2, 2]) for (let d = -5; d <= 16; d++) { const e = Math.abs(degToMidi(i, d, o) - x.n) + Math.abs(o) * .01 + (d < 0 ? .005 : 0); if (e < best[0]) best = [e, d, o]; } s.deg = best[1]; s.oct = best[2]; s.vel = x.v; s.gate4 = clamp(Math.round(x.d / s16 * 4), 1, 128); } sendStep(i, q); }
+  return Object.keys(at).length; }
+async function dropClip(f) { const buf = await f.arrayBuffer(), ns = midiNotes(buf), i = TRACKS[UI.sel].kind === 'synth' ? UI.sel : 5; if (!ns.length) { toast(es() ? 'Ese clip no trae notas' : 'No notes in that clip'); return; }
+  await snap(); const pcs = new Array(12).fill(0); ns.forEach(x => pcs[x.n % 12]++); learnKey(pcs); writeClip(i, ns); if (UI.sel !== i) { UI.sel = i; setPStep(P.P_TRACK, i); } setTimeout(refreshProject, 90);
+  toast((es() ? 'El clip ahora es la parte: ' : 'The clip is now your part: ') + partName(i) + ' · ' + $('#keySel').selectedOptions[0].textContent + ' ' + SCALES[PJ.scale].n); }
+addEventListener('drop', async e => { const f = [...(e.dataTransfer.files || [])].find(x => /\.midi?$/i.test(x.name)); if (!f) return; e.preventDefault(); if (PJ) dropClip(f); });
 function saveWav(chL, chR) {
   const n = chL.reduce((a, c) => a + c.length, 0), sr = Bridge.sampleRate, buf = new ArrayBuffer(44 + n * 4), dv = new DataView(buf); const ws = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
   ws(0, 'RIFF'); dv.setUint32(4, 36 + n * 4, true); ws(8, 'WAVE'); ws(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 2, true); dv.setUint32(24, sr, true); dv.setUint32(28, sr * 4, true); dv.setUint16(32, 4, true); dv.setUint16(34, 16, true); ws(36, 'data'); dv.setUint32(40, n * 4, true);

@@ -1,7 +1,7 @@
-name: Build ANDROMEDA plugin (macOS)
+name: Build ANDROMEDA plugin (Mac and Windows)
 on:
   push:
-    branches: [main]
+    branches: [main, vst-2]
     paths: ['engine/**', 'plugin/**', 'ui/**', 'installer/**', '.github/workflows/build.yml']
   workflow_dispatch:
 permissions:
@@ -42,16 +42,54 @@ jobs:
         with:
           name: ANDROMEDA-mac
           path: ANDROMEDA-mac.zip
-      - name: Publish release   # only by hand (Run workflow): a push builds and checks the plug-in, it does not release it
-        if: github.event_name == 'workflow_dispatch'
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: WebView2 SDK (NuGet)
+        shell: pwsh
+        run: |
+          Register-PackageSource -provider NuGet -name nugetRepository -location https://www.nuget.org/api/v2 -Force
+          Install-Package Microsoft.Web.WebView2 -Scope CurrentUser -RequiredVersion 1.0.1901.177 -Source nugetRepository -Force
+      - name: Configure
+        run: cmake -S plugin -B build -A x64
+      - name: Build VST3 + app
+        run: cmake --build build --config Release -j 4
+      - name: Validate with pluginval
+        shell: bash
+        run: |
+          curl -sSL -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip && 7z x -y pv.zip >/dev/null
+          ./pluginval.exe --strictness-level 8 --validate-in-process --skip-gui-tests --timeout-ms 300000 --validate "build/Andromeda_artefacts/Release/VST3/ANDROMEDA.vst3"
+      - name: Package
+        shell: bash
+        run: |
+          A=build/Andromeda_artefacts/Release; mkdir -p pkg/ANDROMEDA
+          cp -R "$A/VST3/ANDROMEDA.vst3" "$A/Standalone/ANDROMEDA.exe" installer/Install.bat installer/LEEME.txt installer/README.txt installer/KeyLab-Essential-49.md pkg/ANDROMEDA/
+          cd pkg && 7z a -tzip ../ANDROMEDA-windows.zip ANDROMEDA >/dev/null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ANDROMEDA-windows
+          path: ANDROMEDA-windows.zip
+
+  release:   # only by hand (Run workflow): a push builds and checks the plug-in, it does not release it
+    if: github.event_name == 'workflow_dispatch'
+    needs: [mac, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: ., merge-multiple: true }
+      - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: ANDROMEDA 1.0.${{ github.run_number }} for Mac (VST3 · AU · App)
+          tag_name: v2.0.${{ github.run_number }}
+          name: ANDROMEDA 2.0.${{ github.run_number }} (VST3 · AU · app · Mac and Windows)
           prerelease: false
           make_latest: true
           files: |
             ANDROMEDA-mac.zip
+            ANDROMEDA-windows.zip
             manual/ANDROMEDA-Manual-Completo-EN-ES.pdf
             manual/ANDROMEDA-Manual-Completo-ES.pdf
             manual/ANDROMEDA-Manual-EN-ES.pdf
@@ -60,6 +98,9 @@ jobs:
             manual/ANDROMEDA-FM1-Manual-ES.pdf
           body: |
             ANDROMEDA — an ambient instrument · Dark Funk Durcal design · Polaris Sound Lab
-            Download ANDROMEDA-mac.zip, unzip it and double-click "Install ANDROMEDA.command" (or paste in Terminal: curl -fsSL https://drophlex.github.io/ANDROMEDA/install.sh | bash).
+            New: the map of 60 sounds as the front page, new glass, struck and cloud engines, seven tunings, drag a scene out as MIDI or audio, drop a MIDI clip in and it becomes the line of the chosen part. First version for Windows.
+            Live sets made with ANDROMEDA 1 open with your notes and settings; the sound engine is new, so they will not sound exactly the same.
+            Mac: ANDROMEDA-mac.zip, unzip, right-click "Install ANDROMEDA.command" → Open (or in Terminal: curl -fsSL https://drophlex.github.io/ANDROMEDA/install.sh | bash).
+            Windows 10/11: ANDROMEDA-windows.zip, unzip, double-click Install.bat → Yes.
             Manuals / Manuales (PDF): ANDROMEDA-Manual-Completo-EN-ES.pdf is the complete manual in English and Spanish (web, Mac, Ableton and FM-1); ANDROMEDA-Manual-Completo-ES.pdf, solo en español.
             Quick guide / Guía rápida: https://drophlex.github.io/ANDROMEDA/guide/

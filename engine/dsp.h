@@ -3,6 +3,9 @@
 #pragma once
 #include <stdint.h>
 
+#if defined(_MSC_VER) && !defined(__clang__)
+#include <math.h>
+#endif
 namespace andro {
 
 constexpr float PI = 3.14159265358979f, TAU = 6.28318530717958f;
@@ -12,9 +15,15 @@ inline int maxi(int a, int b) { return a > b ? a : b; }
 inline int mini(int a, int b) { return a < b ? a : b; }
 inline float minf(float a, float b) { return a < b ? a : b; }
 inline float maxf(float a, float b) { return a > b ? a : b; }
+#if defined(_MSC_VER) && !defined(__clang__)   // Visual Studio has no __builtin_…; the web build has no <cmath>
+inline float absf(float x) { return ::fabsf(x); }
+inline float sqrtf_(float x) { return ::sqrtf(x); }
+inline float floorf_(float x) { return ::floorf(x); }
+#else
 inline float absf(float x) { return __builtin_fabsf(x); }
 inline float sqrtf_(float x) { return __builtin_sqrtf(x); }
 inline float floorf_(float x) { return __builtin_floorf(x); }
+#endif
 inline float lerpf(float a, float b, float t) { return a + (b - a) * t; }
 
 // 2^x, accurate to ~1e-5 relative over the audio range

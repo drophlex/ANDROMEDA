@@ -70,6 +70,12 @@ function uiLanes() {
   bt(F2('Copy to next', 'Copiar a la siguiente'), async () => { await snap(); const to = (PJ.cur + 1) % 8; Bridge.cmd(CMD.COPY_SCENE, PJ.cur, to); toast('ABCDEFGH'[PJ.cur] + ' → ' + 'ABCDEFGH'[to]); setTimeout(refreshProject, 60); }); bt(F2('Play as a song', 'Tocar como canción'), () => { PJ.songOn = PJ.songOn ? 0 : 1; Bridge.cmd(CMD.SONG_ON, PJ.songOn); uiLanes(); }, PJ.songOn ? 'on' : '');
   B.append(h('span', { class: 'lb' }, F2('Chords', 'Acordes'))); const sc = SC(); sc.prog.forEach((d, k) => { const s = sel([-3, -2, -1, 0, 1, 2, 3, 4, 5, 6].map(v => ({ v, n: chordName(v).root + ' ' + chordName(v).r })), d, v => { sc.prog[k] = +v; Bridge.cmd(CMD.PROG, PJ.cur, k, +v); }); s.dataset.ch = k; B.append(s); });
   B.append(h('span', { class: 'lb' }, F2('each for', 'cada uno'))); B.append(sel([1, 2, 4, 8].map(v => ({ v, n: v + F2(v > 1 ? ' bars' : ' bar', v > 1 ? ' compases' : ' compás') })), sc.cb, v => { sc.cb = +v; Bridge.cmd(CMD.CB, PJ.cur, +v); }));
+  B.append(h('span', { class: 'sp' }));
+  if (Bridge.kind === 'web') bt(F2('Save as MIDI', 'Guardar como MIDI'), () => exportMidi(false), '', F2('this scene as one clip, one channel', 'esta escena en un solo clip, un canal'));
+  else { const dg = (t, f, ti) => { const b = dragBtn(t, f); b.className = 'drg'; b.title = ti; B.append(b); };
+    dg(F2('Drag the scene as MIDI', 'Arrastra la escena en MIDI'), () => Bridge._call('dragFile', [midiName(false), b64u8(midiBytes(false))]), F2('hold and drop it on a track', 'mantén y suéltala en una pista'));
+    dg(F2('as audio', 'en audio'), () => Bridge._call('dragWav', []), F2('four bars, WAV 24 bit', 'cuatro compases, WAV 24 bits'));
+    if (PJ.songLen) dg(F2('the song', 'la canción'), () => Bridge._call('dragFile', [midiName(true), b64u8(midiBytes(true))]), F2('the whole song as MIDI', 'la canción completa en MIDI')); }
   L.append(B);
 }
 const DLO = -5, DHI = 16, dy = d => clamp((d - DLO) / (DHI - DLO), 0, 1) * 78 + 10;
