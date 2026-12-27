@@ -70,7 +70,7 @@ function uiHeader() {
   $('#autoBtn').classList.toggle('on', PARAMS[P.P_AUTO] > .5);
   uiTransport();
 }
-function uiTransport() { const b = $('#playBtn'); b.textContent = document.body.classList.contains('front') ? (TR.playing ? (es() ? 'Parar' : 'Stop') : es() ? 'Tocar' : 'Play') : TR.playing ? '■ STOP' : '▶ PLAY'; b.classList.toggle('prim', !TR.playing); $('#recBtn').classList.toggle('on', REC.on); }
+function uiTransport() { const b = $('#playBtn'); b.textContent = TR.playing ? '■ STOP' : '▶ PLAY'; b.classList.toggle('prim', !TR.playing); $('#recBtn').classList.toggle('on', REC.on); }
 // the tempo the user sets is the UI's until the engine has it (no stale telemetry in between): no skipped or stuck values
 const BPMS = { want: null, until: 0, host: false, hostBpm: 0 };
 function showBpm() {

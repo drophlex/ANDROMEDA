@@ -17,7 +17,6 @@ def esc_js(t): return ''.join(c if ord(c) < 128 else ('\\u%04x' % ord(c) if ord(
 def esc_html(t): return ''.join(c if ord(c) < 128 else '&#x%x;' % ord(c) for c in t)
 tpl = (ui / 'template.html').read_text()
 css = (ui / 'sky.css').read_text()
-for f in ['cardo-i', 'cardo', 'fira']: css = css.replace(f'@{f}@', 'data:font/woff2;base64,' + base64.b64encode((ui / f'{f}.woff2').read_bytes()).decode())
 tpl = tpl.replace('</head>', '<style>\n' + css + '</style>\n</head>', 1)
 a, b = tpl.split('/*JS*/')
 html = esc_html(a) + esc_js(js.replace('</script', '<\\/script')) + esc_html(b)   # pure ASCII: no charset surprises in any web view
